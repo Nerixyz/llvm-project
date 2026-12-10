@@ -1637,6 +1637,7 @@ PyObject *lldb_private::python::RunString(const char *str, int start,
 }
 
 int lldb_private::python::RunSimpleString(const char *str) {
+  llvm::TimeTraceScope scope("python::RunSimpleString", str);
   PyObject *main_module = PyImport_AddModule("__main__");
   if (!main_module)
     return -1;

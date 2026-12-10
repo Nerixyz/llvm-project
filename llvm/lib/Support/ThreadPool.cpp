@@ -25,6 +25,10 @@ using namespace llvm;
 
 ThreadPoolInterface::~ThreadPoolInterface() = default;
 
+void ThreadPoolInterface::onWorkerStart(int /* InternalID */) {}
+
+void ThreadPoolInterface::onWorkerStop(int /* InternalID */) {}
+
 // A note on thread groups: Tasks are by default in no group (represented
 // by nullptr ThreadPoolTaskGroup pointer in the Tasks queue) and functionality
 // here normally works on all tasks regardless of their group (functions
@@ -51,6 +55,7 @@ void StdThreadPool::grow(int requested) {
     Threads.emplace_back([this, ThreadID] {
       set_thread_name(formatv("llvm-worker-{0}", ThreadID));
       Strategy.apply_thread_strategy(ThreadID);
+      onWorkerStart(ThreadID);
       // Note on jobserver deadlock avoidance:
       // GNU Make grants each invoked process one implicit job slot.
       // JobserverClient::tryAcquire() returns that implicit slot on the first
@@ -60,6 +65,8 @@ void StdThreadPool::grow(int requested) {
         processTasksWithJobserver();
       else
         processTasks(nullptr);
+
+      onWorkerStop(ThreadID);
     });
   }
 }

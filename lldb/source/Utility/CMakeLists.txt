@@ -71,6 +71,7 @@ add_lldb_library(lldbUtility NO_INTERNAL_DEPENDENCIES
   StringPool.cpp
   StructuredData.cpp
   TildeExpressionResolver.cpp
+  TimeProfiling.cpp
   Timer.cpp
   TraceGDBRemotePackets.cpp
   TraceIntelPTGDBRemotePackets.cpp

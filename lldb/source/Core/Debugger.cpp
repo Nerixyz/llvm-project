@@ -59,6 +59,7 @@
 #include "lldb/Utility/State.h"
 #include "lldb/Utility/Stream.h"
 #include "lldb/Utility/StreamString.h"
+#include "lldb/Utility/TimeProfiling.h"
 #include "lldb/Version/Version.h"
 #include "lldb/lldb-enumerations.h"
 
@@ -78,6 +79,7 @@
 #include "llvm/Support/ThreadPool.h"
 #include "llvm/Support/Threading.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Support/TimeProfiler.h"
 
 #include <chrono>
 #include <cstdio>
@@ -846,11 +848,15 @@ bool Debugger::SetShowInlineDiagnostics(bool b) {
 //
 
 void Debugger::Initialize(LoadPluginCallbackType load_plugin_callback) {
+  llvm::TimeTraceScope scope(LLVM_PRETTY_FUNCTION);
   assert(g_debugger_list_ptr == nullptr &&
          "Debugger::Initialize called more than once!");
   std::lock_guard<std::mutex> guard(GetDebuggerListMutex());
   g_debugger_list_ptr = new DebuggerList();
-  g_thread_pool = new llvm::DefaultThreadPool(llvm::optimal_concurrency());
+  if (isTimeTraceProfilingEnabled())
+    g_thread_pool = new ProfilingThreadPool(llvm::optimal_concurrency());
+  else
+    g_thread_pool = new llvm::DefaultThreadPool(llvm::optimal_concurrency());
   g_load_plugin_callback = load_plugin_callback;
 }
 

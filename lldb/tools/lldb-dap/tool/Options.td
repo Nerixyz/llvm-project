@@ -127,4 +127,18 @@ def platform_url
           "Connect the selected platform to the given URL before performing "
           "the requested operation. Requires --platform.">;
 
+def time_trace
+    : S<"time-trace">,
+      MetaVarName<"<filename>">,
+      HelpText<
+          "Record a time trace of LLDB itself and write it to a file.">;
+
+def time_trace_granularity
+    : S<"time-trace-granularity">,
+      Flags<[HelpHidden]>,
+      MetaVarName<"<us>">,
+      HelpText<
+          "Minimum time granularity (in microseconds) traced by the time "
+          "profiler.">;
+
 def REM : R<["--"], "">;

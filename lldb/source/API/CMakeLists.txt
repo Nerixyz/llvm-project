@@ -107,6 +107,7 @@ add_lldb_library(liblldb ${liblldb_library_type} ${option_framework}
   SBThread.cpp
   SBThreadCollection.cpp
   SBThreadPlan.cpp
+  SBTimeTraceProfiler.cpp
   SBTrace.cpp
   SBTraceCursor.cpp
   SBType.cpp

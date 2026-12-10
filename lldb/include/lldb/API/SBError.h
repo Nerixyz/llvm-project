@@ -102,6 +102,7 @@ protected:
   friend class SBProcess;
   friend class SBReproducer;
   friend class SBStructuredData;
+  friend class SBTimeTraceProfiler;
   friend class SBTarget;
   friend class SBThread;
   friend class SBTrace;

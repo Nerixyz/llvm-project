@@ -18,10 +18,12 @@
 #include "lldb/API/SBStream.h"
 #include "lldb/API/SBStringList.h"
 #include "lldb/API/SBStructuredData.h"
+#include "lldb/API/SBTimeTraceProfiler.h"
 #include "lldb/Host/Config.h"
 #include "lldb/Host/MainLoop.h"
 #include "lldb/Host/MainLoopBase.h"
 #include "lldb/Utility/Status.h"
+#include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/ConvertUTF.h"
@@ -760,6 +762,27 @@ int main(int argc, char const *argv[]) {
                  << " --help' for a complete list of options.\n";
     return 1;
   }
+
+  if (input_args.hasArg(OPT_time_trace)) {
+    llvm::StringRef granularity_str =
+        input_args.getLastArgValue(OPT_time_trace_granularity);
+    unsigned granularity = 500;
+    if (!granularity_str.empty()) {
+      if (granularity_str.getAsInteger(10, granularity)) {
+        llvm::errs() << "time trace granularity must be an integer" << '\n';
+        return EXIT_FAILURE;
+      }
+    }
+    lldb::SBTimeTraceProfiler::Enable(granularity, argv[0]);
+  }
+  llvm::scope_exit _timer_exit([&] {
+    if (lldb::SBTimeTraceProfiler::IsEnabled()) {
+      llvm::StringRef out_file = input_args.getLastArgValue(OPT_time_trace);
+      lldb::SBTimeTraceProfiler::Finish(std::string(out_file).c_str());
+    }
+  });
+
+  lldb::SBTimeTraceScope _scope("main");
 
 #if defined(_WIN32) && LLDB_ENABLE_PYTHON
   // liblldb.dll has direct imports from python3xx.dll (the script interpreter

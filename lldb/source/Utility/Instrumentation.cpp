@@ -8,6 +8,7 @@
 #include "lldb/Utility/Instrumentation.h"
 #include "lldb/Utility/LLDBLog.h"
 #include "llvm/Support/Signposts.h"
+#include "llvm/Support/TimeProfiler.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -25,7 +26,9 @@ static llvm::ManagedStatic<llvm::SignpostEmitter> g_api_signposts;
 
 Instrumenter::Instrumenter(llvm::StringRef pretty_func,
                            std::string &&pretty_args)
-    : m_pretty_func(pretty_func) {
+    : m_pretty_func(pretty_func),
+      entry(llvm::timeTraceProfilerBegin(pretty_func,
+                                         [&]() { return pretty_args; })) {
   if (!g_global_boundary) {
     g_global_boundary = true;
     m_local_boundary = true;
@@ -41,4 +44,6 @@ Instrumenter::~Instrumenter() {
     g_global_boundary = false;
     g_api_signposts->endInterval(this, m_pretty_func);
   }
+  if (entry)
+    llvm::timeTraceProfilerEnd(entry);
 }

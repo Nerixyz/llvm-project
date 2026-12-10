@@ -106,6 +106,10 @@ public:
         llvm::unique_function<decltype(F())()>(std::forward<Func>(F)), &Group);
   }
 
+protected:
+  virtual void onWorkerStart(int InternalID);
+  virtual void onWorkerStop(int InternalID);
+
 private:
   /// Asynchronous submission of a task to the pool. The returned future can be
   /// used to wait for the task to finish and is *non-blocking* on destruction.

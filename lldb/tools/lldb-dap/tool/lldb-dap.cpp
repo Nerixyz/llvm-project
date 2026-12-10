@@ -21,6 +21,7 @@
 #include "lldb/API/SBProcessInfo.h"
 #include "lldb/API/SBProcessInfoList.h"
 #include "lldb/API/SBStream.h"
+#include "lldb/API/SBTimeTraceProfiler.h"
 #include "lldb/Host/Config.h"
 #include "lldb/Host/File.h"
 #include "lldb/Host/FileSystem.h"
@@ -612,6 +613,27 @@ int main(int argc, char *argv[]) {
     PrintHelp(T, tool_name, input_args.hasArg(OPT_help_hidden));
     return EXIT_SUCCESS;
   }
+
+  if (input_args.hasArg(OPT_time_trace)) {
+    llvm::StringRef granularity_str =
+        input_args.getLastArgValue(OPT_time_trace_granularity);
+    unsigned granularity = 500;
+    if (!granularity_str.empty()) {
+      if (granularity_str.getAsInteger(10, granularity)) {
+        llvm::errs() << "time trace granularity must be an integer" << '\n';
+        return EXIT_FAILURE;
+      }
+    }
+    lldb::SBTimeTraceProfiler::Enable(granularity, argv[0]);
+  }
+  llvm::scope_exit _timer_exit([&] {
+    if (lldb::SBTimeTraceProfiler::IsEnabled()) {
+      llvm::StringRef out_file = input_args.getLastArgValue(OPT_time_trace);
+      lldb::SBTimeTraceProfiler::Finish(std::string(out_file).c_str());
+    }
+  });
+
+  lldb::SBTimeTraceScope _e("main");
 
 #if defined(_WIN32) && LLDB_ENABLE_PYTHON
   // liblldb.dll has direct imports from python3xx.dll, so pre-load the Python

@@ -18,6 +18,10 @@
 #include <thread>
 #include <type_traits>
 
+namespace llvm {
+struct TimeTraceProfilerEntry;
+} // namespace llvm
+
 namespace lldb_private {
 namespace instrumentation {
 
@@ -86,6 +90,7 @@ private:
 
   /// Whether this function call was the one crossing the API boundary.
   bool m_local_boundary = false;
+  llvm::TimeTraceProfilerEntry *entry = nullptr;
 };
 } // namespace instrumentation
 } // namespace lldb_private

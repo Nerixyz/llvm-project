@@ -32,6 +32,7 @@
 #include "lldb/API/SBMutex.h"
 #include "lldb/API/SBProcess.h"
 #include "lldb/API/SBStream.h"
+#include "lldb/API/SBTimeTraceProfiler.h"
 #include "lldb/Host/JSONTransport.h"
 #include "lldb/Host/MainLoop.h"
 #include "lldb/Host/MainLoopBase.h"
@@ -692,6 +693,7 @@ bool DAP::HandleObject(const Message &M) {
   TelemetryDispatcher dispatcher(&debugger);
   dispatcher.Set("client_name", m_client_name);
   if (const auto *req = std::get_if<Request>(&M)) {
+    lldb::SBTimeTraceScope _trace("HandleObject", req->command.c_str());
     {
       std::lock_guard<std::mutex> guard(m_active_request_mutex);
       m_active_request = req;
@@ -718,6 +720,8 @@ bool DAP::HandleObject(const Message &M) {
   }
 
   if (const auto *resp = std::get_if<Response>(&M)) {
+    lldb::SBTimeTraceScope _trace("HandleObject", resp->command.c_str());
+
     std::unique_ptr<ResponseHandler> response_handler;
     {
       std::lock_guard<std::mutex> guard(call_mutex);
